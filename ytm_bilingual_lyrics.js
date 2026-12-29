@@ -248,9 +248,25 @@
     $done({ body: rebuilt });
     return true;
   }
-  // AI 精修：后台请求，成功后写缓存，下次打开直接 AI 版
-  function aiRefine() {
-    if (!aiKey) return;
+  // AI 精修与 Google 机翻并行：AI 在 6 秒内回来就直接用 AI 版并缓存，
+  // 超时/失败用机翻（脚本交回歌词后后台请求会被掐，不能指望事后缓存）
+  function setStatus(msg) {
+    try { if (typeof $persistentStore !== "undefined") $persistentStore.write(msg, "ytm-lyrics-last"); } catch (e) {}
+    console.log("[双语歌词] " + msg);
+  }
+  var cached = cacheGet();
+  if (cached) { deliver(cached, "AI缓存"); return; }
+
+  var googleResult = null, aiResult = null, aiDone = !aiKey, delivered = false;
+  function maybeDeliver(force) {
+    if (delivered) return;
+    if (aiResult) { delivered = true; cachePut(aiResult); deliver(aiResult, "AI精修"); return; }
+    if ((aiDone || force) && googleResult) { delivered = true; deliver(googleResult, "Google机翻"); return; }
+    if (force && aiDone && !googleResult) { delivered = true; $done({}); }
+  }
+  setTimeout(function () { maybeDeliver(true); }, 6000);
+
+  if (aiKey) {
     var numbered = texts.map(function (t, i) { return (i + 1) + ". " + t; }).join("\n");
     var payload = {
       model: aiModel,
@@ -265,11 +281,12 @@
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
       body: JSON.stringify(payload)
     }, function (error, response, data) {
+      aiDone = true;
       try {
-        if (error || !data) { console.log("[双语歌词] AI 精修失败: " + error); return; }
+        if (error || !data) { setStatus("AI精修失败: " + error + " status=" + (response && response.status)); maybeDeliver(false); return; }
         var json = JSON.parse(data);
         var content = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
-        if (!content) { console.log("[双语歌词] AI 精修无内容"); return; }
+        if (!content) { setStatus("AI精修无内容: " + String(data).slice(0, 120)); maybeDeliver(false); return; }
         var out = new Array(texts.length);
         content.split("\n").forEach(function (line) {
           var m = line.match(/^\s*(\d+)\s*[.、:：]\s*(.*)$/);
@@ -277,45 +294,25 @@
         });
         var filled = 0;
         for (var i = 0; i < texts.length; i++) { if (out[i]) filled++; else out[i] = texts[i]; }
-        if (filled >= Math.ceil(texts.length * 0.8)) {
-          cachePut(out);
-          console.log("[双语歌词] AI 精修已缓存 " + filled + "/" + texts.length + " 行");
-        } else console.log("[双语歌词] AI 精修行数不足 " + filled + "/" + texts.length + "，不缓存");
-      } catch (e) { console.log("[双语歌词] AI 精修解析失败"); }
+        if (filled >= Math.ceil(texts.length * 0.8)) { aiResult = out; setStatus("AI精修完成 " + filled + "/" + texts.length + " 行"); }
+        else setStatus("AI精修行数不足 " + filled + "/" + texts.length);
+      } catch (e) { setStatus("AI精修解析失败"); }
+      maybeDeliver(false);
     });
-  }
-
-  var cached = cacheGet();
-  if (cached) { deliver(cached, "AI缓存"); return; }
+  } else setStatus("未填AI Key，只用机翻");
 
   var query = texts.join("\n");
   // client=gtx 在代理节点 IP 上被 Google 限流(429)，client=it 可用（2026-12-30 真机实测）
   var url = "https://translate.googleapis.com/translate_a/single?client=it&dt=t&dj=1&hl=en&ie=UTF-8&oe=UTF-8&sl=auto&tl=zh-CN&q=" + encodeURIComponent(query);
   $httpClient.get({ url: url, headers: { "User-Agent": "Mozilla/5.0" } }, function (error, response, data) {
-    if (error || !data) {
-      console.log("[双语歌词] 翻译请求失败: " + error);
-      $done({});
-      return;
-    }
-    var translations = [];
-    try {
-      var json = JSON.parse(data);
-      var joined = "";
-      if (json.sentences) {
-        json.sentences.forEach(function (seg) { if (seg && seg.trans) joined += seg.trans; });
-      } else {
-        json[0].forEach(function (seg) { if (seg && seg[0]) joined += seg[0]; });
-      }
-      translations = joined.split("\n");
-    } catch (e) {
-      console.log("[双语歌词] 翻译结果解析失败");
-      $done({});
-      return;
-    }
-    if (translations.length !== texts.length) {
-      console.log("[双语歌词] 行数不一致 原文" + texts.length + " 译文" + translations.length + "，按位对齐");
-    }
-    aiRefine();
-    if (!deliver(translations, "Google机翻")) console.log("[双语歌词] 重建无变化，放行原文");
+    if (!error && data) {
+      try {
+        var json = JSON.parse(data), joined = "";
+        if (json.sentences) json.sentences.forEach(function (seg) { if (seg && seg.trans) joined += seg.trans; });
+        else json[0].forEach(function (seg) { if (seg && seg[0]) joined += seg[0]; });
+        googleResult = joined.split("\n");
+      } catch (e) { console.log("[双语歌词] 机翻解析失败"); }
+    } else console.log("[双语歌词] 机翻请求失败: " + error);
+    maybeDeliver(false);
   });
 })();
