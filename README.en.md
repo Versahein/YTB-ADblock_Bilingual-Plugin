@@ -40,7 +40,7 @@ Enable only this plugin; turn off the old YouTube ad-block, subtitle translation
 Install from URL in Loon plugins (verified on device):
 
 ```
-https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx
+https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx
 ```
 
 ### <img src="https://raw.githubusercontent.com/sub-store-org/Sub-Store-Front-End/master/src/assets/icons/surge.png" width="22" alt="Surge" /> Surge
@@ -48,7 +48,7 @@ https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Pl
 Converted on the fly from the Loon plugin via [Script Hub](https://script.hub/) (requires the Script Hub MitM module):
 
 ```
-https://script.hub/file/_start_/https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx/_end_/YouTube_AdBlock_BilingualLyrics.sgmodule?type=loon-plugin&target=surge-module
+https://script.hub/file/_start_/https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx/_end_/YouTube_AdBlock_BilingualLyrics.sgmodule?type=loon-plugin&target=surge-module
 ```
 
 ### <img src="https://raw.githubusercontent.com/sub-store-org/Sub-Store-Front-End/master/src/assets/icons/quanx.png" width="22" alt="Quantumult X" /> Quantumult X
@@ -56,7 +56,7 @@ https://script.hub/file/_start_/https://raw.githubusercontent.com/Versahein/Yout
 Script Hub cannot convert a Loon plugin into QX (QX is a source format only, never a target), so the QX build is a hand-adapted rewrite; add it from URL in QX rewrites:
 
 ```
-https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics_QX.conf
+https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics_QX.conf
 ```
 
 The QX build is not yet verified on a real device. Its lyrics script `ytm_bilingual_lyrics_qx.js` is adapted from the Loon version (`$task.fetch` / `$prefs` / `bodyBytes`) with identical logic.
