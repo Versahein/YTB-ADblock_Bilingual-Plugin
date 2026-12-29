@@ -6,7 +6,7 @@
 #!system_version=15
 #!loon_version=3.5.1(998)
 #!date=2026-12-30 01:30:00
-#!version=1.2.8
+#!version=1.2.9
 
 [Argument]
 
@@ -36,7 +36,7 @@ Storage = select,"Argument","PersistentStore","database",tag=[储存] 配置类�
 
 aiKey = input,"none",tag=[AI精修] API Key,desc=填智谱等OpenAI兼容接口的Key后，没听过的歌等AI精修几秒显示并缓存，听过的直接AI版；填none则只用Google机翻。Key只存本机插件设置
 
-aiModel = input,"glm-4.7-flash",tag=[AI精修] 模型,desc=智谱免费模型；也可填其他OpenAI兼容模型
+aiModel = input,"glm-4-flash-250414",tag=[AI精修] 模型,desc=智谱免费模型；也可填其他OpenAI兼容模型
 
 aiBase = input,"https://open.bigmodel.cn/api/paas/v4",tag=[AI精修] 接口地址,desc=智谱开放平台接口；换服务商只改这里和Key、模型
 

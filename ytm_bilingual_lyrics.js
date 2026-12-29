@@ -196,7 +196,7 @@
   }
 
   // 插件参数：argument=[{aiKey},{aiModel},{aiBase}]，key 只存手机插件设置，不进仓库
-  var aiKey = "", aiModel = "glm-4.7-flash", aiBase = "https://open.bigmodel.cn/api/paas/v4";
+  var aiKey = "", aiModel = "glm-4-flash-250414", aiBase = "https://open.bigmodel.cn/api/paas/v4";
   try {
     var arg = typeof $argument !== "undefined" ? $argument : null;
     var argDebug = typeof arg + ":keys=" + (arg && typeof arg === "object" ? Object.keys(arg).join("/") : "") + " aiKeyLen=" + (arg && arg.aiKey ? String(arg.aiKey).length : 0) + " aiKeyHead=" + (arg && arg.aiKey ? String(arg.aiKey).slice(0,3) : "");
@@ -283,7 +283,7 @@
     if ((aiDone || force) && googleResult) { delivered = true; deliver(googleResult, "Google机翻"); return; }
     if (force && aiDone && !googleResult) { delivered = true; $done({}); }
   }
-  setTimeout(function () { maybeDeliver(true); }, 7000);
+  setTimeout(function () { maybeDeliver(true); }, 12000);
 
   if (aiKey) {
     var numbered = texts.map(function (t, i) { return (i + 1) + ". " + t; }).join("\n");
@@ -302,7 +302,7 @@
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
       body: JSON.stringify(payload)
     }, function (error, response, data) {
-      if (data && String(data).indexOf("1302") >= 0 && aiAttempt < 1) { aiAttempt++; setTimeout(aiPost, 1500); return; }
+      if (data && (String(data).indexOf("1302") >= 0 || String(data).indexOf("\"500\"") >= 0) && aiAttempt < 3) { aiAttempt++; setTimeout(aiPost, 1500 * aiAttempt); return; }
       aiDone = true;
       try {
         if (error || !data) { setStatus("AI精修失败: " + error + " status=" + (response && response.status)); maybeDeliver(false); return; }
