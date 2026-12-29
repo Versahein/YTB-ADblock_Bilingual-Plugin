@@ -283,7 +283,7 @@
     if ((aiDone || force) && googleResult) { delivered = true; deliver(googleResult, "Google机翻"); return; }
     if (force && aiDone && !googleResult) { delivered = true; $done({}); }
   }
-  setTimeout(function () { maybeDeliver(true); }, 4000);
+  setTimeout(function () { maybeDeliver(true); }, 7000);
 
   if (aiKey) {
     var numbered = texts.map(function (t, i) { return (i + 1) + ". " + t; }).join("\n");
@@ -295,11 +295,14 @@
         { role: "user", content: numbered }
       ]
     };
+    var aiAttempt = 0;
+    function aiPost() {
     $httpClient.post({
       url: aiBase + "/chat/completions",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
       body: JSON.stringify(payload)
     }, function (error, response, data) {
+      if (data && String(data).indexOf("1302") >= 0 && aiAttempt < 1) { aiAttempt++; setTimeout(aiPost, 1500); return; }
       aiDone = true;
       try {
         if (error || !data) { setStatus("AI精修失败: " + error + " status=" + (response && response.status)); maybeDeliver(false); return; }
@@ -318,6 +321,8 @@
       } catch (e) { setStatus("AI精修解析失败"); }
       maybeDeliver(false);
     });
+    }
+    aiPost();
   } else setStatus("未填AI Key，只用机翻");
 
   var query = texts.join("\n");
@@ -334,6 +339,6 @@
     } else console.log("[双语歌词] 机翻请求失败: " + error);
     maybeDeliver(false);
     // 机翻已回来就最多再等 AI 2 秒，保证译文先显示出来
-    setTimeout(function () { maybeDeliver(true); }, 1500);
+    setTimeout(function () { maybeDeliver(true); }, 3500);
   });
 })();
