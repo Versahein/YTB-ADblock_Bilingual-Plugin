@@ -63,9 +63,9 @@ The QX build is not yet verified on a real device. Its lyrics script `ytm_biling
 
 ## Known Issue: Translation Comes and Goes
 
-The translation occasionally disappears for a whole song and later comes back on its own. This is not the plugin breaking: Google Translate rate-limits the node's egress IP (HTTP 429). The same endpoint (`client=it`) can be throttled on one IP and fine on another, with no predictable pattern for when throttling starts or lifts, and Google publishes no explanation. Observed on 2026-12-30: Japan and Hong Kong egress IPs were both throttled, and switching to a Taiwan node restored translation immediately; earlier the reverse also happened (`client=it` throttled while `client=gtx` worked, then flipped back).
+The translation occasionally disappears for a whole song and later comes back on its own. This is not necessarily the plugin breaking: Google Translate may be rate-limiting the node's egress IP (HTTP 429). The same endpoint (`client=it`) can be throttled on one egress IP and fine on another, with no predictable pattern for when throttling starts or lifts, and Google publishes no explanation; node quality in each region may also play a part.
 
-If the translation disappears, switch the YouTube policy group to a node in another region (a different egress IP) and retry; reinstalling the plugin is not needed. The current build uses the simplest script: if translation fails it returns the original lyrics immediately, so the lyrics page never loads slowly because of it.
+If the translation disappears, try switching the YouTube policy group to a node with a different egress/region and retry; reinstalling the plugin is not needed. The current build uses the simplest script: if translation fails it returns the original lyrics immediately, so the lyrics page never loads slowly because of it.
 
 ## Credits
 
