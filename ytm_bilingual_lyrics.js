@@ -195,6 +195,99 @@
     return changed ? concat(outParts) : null;
   }
 
+  // 插件参数：argument=[{aiKey},{aiModel},{aiBase}]，key 只存手机插件设置，不进仓库
+  var aiKey = "", aiModel = "tencent/Hunyuan-MT-7B", aiBase = "https://api.siliconflow.cn/v1";
+  try {
+    var arg = typeof $argument !== "undefined" ? $argument : null;
+    if (typeof arg === "string" && arg) { try { arg = JSON.parse(arg); } catch (e) { arg = arg.split(","); } }
+    if (arg && arg.length >= 1) {
+      if (arg[0]) aiKey = String(arg[0]).trim();
+      if (arg[1]) aiModel = String(arg[1]).trim();
+      if (arg[2]) aiBase = String(arg[2]).trim().replace(/\/$/, "");
+    }
+  } catch (e) {}
+  if (aiKey === "none") aiKey = "";
+
+  // 缓存：译文按歌词哈希存 $persistentStore，上限 500 首，超了挤掉最久没听的
+  function hashText(str) {
+    var h1 = 5381, h2 = 52711;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 = ((h1 << 5) + h1 + c) >>> 0;
+      h2 = ((h2 << 5) + h2 + c) >>> 0;
+    }
+    return h1.toString(36) + "-" + h2.toString(36) + "-" + str.length;
+  }
+  var cacheKey = "ytm-lyrics-" + hashText(texts.join("\n"));
+  function cacheGet() {
+    try {
+      if (typeof $persistentStore === "undefined") return null;
+      var raw = $persistentStore.read(cacheKey);
+      if (!raw) return null;
+      var arr = JSON.parse(raw);
+      return arr && arr.length === texts.length ? arr : null;
+    } catch (e) { return null; }
+  }
+  function cachePut(translations) {
+    try {
+      if (typeof $persistentStore === "undefined") return;
+      $persistentStore.write(JSON.stringify(translations), cacheKey);
+      var idx = [];
+      try { idx = JSON.parse($persistentStore.read("ytm-lyrics-index") || "[]"); } catch (e) { idx = []; }
+      idx = idx.filter(function (k) { return k !== cacheKey; });
+      idx.push(cacheKey);
+      while (idx.length > 500) { var old = idx.shift(); $persistentStore.write("", old); }
+      $persistentStore.write(JSON.stringify(idx), "ytm-lyrics-index");
+    } catch (e) {}
+  }
+  function deliver(translations, source) {
+    var state = { changed: 0 };
+    var rebuilt = rebuildFrom(bytes, 0, translations, state);
+    if (!rebuilt || state.changed === 0) { $done({}); return false; }
+    console.log("[双语歌词] 已合并 " + state.changed + " 行（" + source + "）");
+    $done({ body: rebuilt });
+    return true;
+  }
+  // AI 精修：后台请求，成功后写缓存，下次打开直接 AI 版
+  function aiRefine() {
+    if (!aiKey) return;
+    var numbered = texts.map(function (t, i) { return (i + 1) + ". " + t; }).join("\n");
+    var payload = {
+      model: aiModel,
+      temperature: 0.3,
+      messages: [
+        { role: "system", content: "你是歌词翻译。把用户给的带编号歌词逐行译成简体中文，自然贴切、保留语气与意象。严格按原编号逐行输出，每行格式为「编号. 译文」，行数与原文一致，不要解释、不要合并或拆分行。原文已是中文的行原样输出。符号行（如 ♪）原样输出。" },
+        { role: "user", content: numbered }
+      ]
+    };
+    $httpClient.post({
+      url: aiBase + "/chat/completions",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
+      body: JSON.stringify(payload)
+    }, function (error, response, data) {
+      try {
+        if (error || !data) { console.log("[双语歌词] AI 精修失败: " + error); return; }
+        var json = JSON.parse(data);
+        var content = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+        if (!content) { console.log("[双语歌词] AI 精修无内容"); return; }
+        var out = new Array(texts.length);
+        content.split("\n").forEach(function (line) {
+          var m = line.match(/^\s*(\d+)\s*[.、:：]\s*(.*)$/);
+          if (m) { var n = parseInt(m[1], 10) - 1; if (n >= 0 && n < texts.length) out[n] = m[2].trim(); }
+        });
+        var filled = 0;
+        for (var i = 0; i < texts.length; i++) { if (out[i]) filled++; else out[i] = texts[i]; }
+        if (filled >= Math.ceil(texts.length * 0.8)) {
+          cachePut(out);
+          console.log("[双语歌词] AI 精修已缓存 " + filled + "/" + texts.length + " 行");
+        } else console.log("[双语歌词] AI 精修行数不足 " + filled + "/" + texts.length + "，不缓存");
+      } catch (e) { console.log("[双语歌词] AI 精修解析失败"); }
+    });
+  }
+
+  var cached = cacheGet();
+  if (cached) { deliver(cached, "AI缓存"); return; }
+
   var query = texts.join("\n");
   // client=gtx 在代理节点 IP 上被 Google 限流(429)，client=it 可用（2026-12-30 真机实测）
   var url = "https://translate.googleapis.com/translate_a/single?client=it&dt=t&dj=1&hl=en&ie=UTF-8&oe=UTF-8&sl=auto&tl=zh-CN&q=" + encodeURIComponent(query);
@@ -222,14 +315,7 @@
     if (translations.length !== texts.length) {
       console.log("[双语歌词] 行数不一致 原文" + texts.length + " 译文" + translations.length + "，按位对齐");
     }
-    var state = { changed: 0 };
-    var rebuilt = rebuildFrom(bytes, 0, translations, state);
-    if (!rebuilt || state.changed === 0) {
-      console.log("[双语歌词] 重建无变化，放行原文");
-      $done({});
-      return;
-    }
-    console.log("[双语歌词] 已合并 " + state.changed + " 行双语歌词");
-    $done({ body: rebuilt });
+    aiRefine();
+    if (!deliver(translations, "Google机翻")) console.log("[双语歌词] 重建无变化，放行原文");
   });
 })();

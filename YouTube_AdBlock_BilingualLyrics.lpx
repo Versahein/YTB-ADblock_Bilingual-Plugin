@@ -6,7 +6,7 @@
 #!system_version=15
 #!loon_version=3.5.1(998)
 #!date=2026-12-30 01:30:00
-#!version=1.1.0
+#!version=1.2.0
 
 [Argument]
 
@@ -33,6 +33,12 @@ Vendor = select,"Google","Microsoft",tag=[翻译器] 服务商API,desc=歌词翻
 ShowOnly = switch,false,tag=[翻译器] 只显示译文,desc=关闭时原文与译文双行显示；开启后只显示译文
 
 Storage = select,"Argument","PersistentStore","database",tag=[储存] 配置类型,desc=默认插件配置优先，避免旧BoxJs或持久化配置覆盖本插件的双语设置
+
+aiKey = input,"",tag=[AI精修] API Key,desc=填硅基流动等OpenAI兼容接口的Key后，歌词先机翻显示、AI后台精修并缓存，下次打开直接AI版；留空则只用Google机翻。Key只存本机插件设置
+
+aiModel = input,"tencent/Hunyuan-MT-7B",tag=[AI精修] 模型,desc=硅基流动免费翻译模型；也可填Qwen/Qwen3-8B等
+
+aiBase = input,"https://api.siliconflow.cn/v1",tag=[AI精修] 接口地址,desc=OpenAI兼容接口地址，换服务商只改这里和Key、模型
 
 LogLevel = select,"INFO","WARN","OFF","ERROR","DEBUG","ALL",tag=[调试] 双语歌词日志等级,desc=选择脚本日志的输出等级
 
@@ -70,7 +76,7 @@ http-request ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(\?.+)?$ script-pa
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=Translate requires-body=1, script-path=https://gist.githubusercontent.com/VirgilClyne/92cd6fbcde657fb43c67ed7f2430a994/raw/Translate.response.dev.bundle.js, tag=双语字幕.Translate.TimedText.response, argument=[{Type},{Types},{AutoCC},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 
 # 四、YouTube Music歌词面板双语（新路径）：App歌词走get_panel的music_watch_lyrics_panel，本地脚本逐行翻译拼原文在上、译文在下
-http-response ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/get_panel(\?.+)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/Versahein/loon-plugins/main/ytm_bilingual_lyrics.js, tag=双语歌词.GetPanel.response
+http-response ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/get_panel(\?.+)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/Versahein/loon-plugins/main/ytm_bilingual_lyrics.js, tag=双语歌词.GetPanel.response, argument=[{aiKey},{aiModel},{aiBase}]
 
 [MitM]
 hostname=*.googlevideo.com, youtubei.googleapis.com, music.youtube.com, www.youtube.com, m.youtube.com, tv.youtube.com
