@@ -40,7 +40,7 @@ YouTube / YouTube Music 去广告、后台播放、画中画，并为 YouTube Mu
 在 Loon 插件里从 URL 安装（真机验证版）：
 
 ```
-https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx
+https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx
 ```
 
 ### <img src="https://raw.githubusercontent.com/sub-store-org/Sub-Store-Front-End/master/src/assets/icons/surge.png" width="22" alt="Surge" /> Surge
@@ -48,7 +48,7 @@ https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Pl
 经 [Script Hub](https://script.hub/) 把 Loon 插件实时转换成 Surge 模块后导入（需已安装 Script Hub 的 MitM 模块）：
 
 ```
-https://script.hub/file/_start_/https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx/_end_/YouTube_AdBlock_BilingualLyrics.sgmodule?type=loon-plugin&target=surge-module
+https://script.hub/file/_start_/https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics.lpx/_end_/YouTube_AdBlock_BilingualLyrics.sgmodule?type=loon-plugin&target=surge-module
 ```
 
 ### <img src="https://raw.githubusercontent.com/sub-store-org/Sub-Store-Front-End/master/src/assets/icons/quanx.png" width="22" alt="Quantumult X" /> Quantumult X
@@ -56,7 +56,7 @@ https://script.hub/file/_start_/https://raw.githubusercontent.com/Versahein/Yout
 Script Hub 不支持把 Loon 插件转成 QX（QX 只能作为来源，不能作为目标），所以 QX 版是手工适配的重写文件，在 QX 重写里从 URL 添加：
 
 ```
-https://raw.githubusercontent.com/Versahein/Youtube_YTMusic-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics_QX.conf
+https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/YouTube_AdBlock_BilingualLyrics_QX.conf
 ```
 
 QX 版未经真机验证；歌词脚本 `ytm_bilingual_lyrics_qx.js` 由 Loon 版适配（`$task.fetch` / `$prefs` / `bodyBytes`），逻辑一致。
