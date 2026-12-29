@@ -283,7 +283,7 @@
     if ((aiDone || force) && googleResult) { delivered = true; deliver(googleResult, "Google机翻"); return; }
     if (force && aiDone && !googleResult) { delivered = true; $done({}); }
   }
-  setTimeout(function () { maybeDeliver(true); }, 6000);
+  setTimeout(function () { maybeDeliver(true); }, 8000);
 
   if (aiKey) {
     var numbered = texts.map(function (t, i) { return (i + 1) + ". " + t; }).join("\n");
@@ -333,5 +333,7 @@
       } catch (e) { console.log("[双语歌词] 机翻解析失败"); }
     } else console.log("[双语歌词] 机翻请求失败: " + error);
     maybeDeliver(false);
+    // 机翻已回来就最多再等 AI 2 秒，保证译文先显示出来
+    setTimeout(function () { maybeDeliver(true); }, 2000);
   });
 })();
