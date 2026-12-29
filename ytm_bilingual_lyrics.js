@@ -299,10 +299,11 @@
     function aiPost() {
     $httpClient.post({
       url: aiBase + "/chat/completions",
+      timeout: 10,
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
       body: JSON.stringify(payload)
     }, function (error, response, data) {
-      if (data && (String(data).indexOf("1302") >= 0 || String(data).indexOf("\"500\"") >= 0) && aiAttempt < 3) { aiAttempt++; setTimeout(aiPost, 1500 * aiAttempt); return; }
+      if (((data && (String(data).indexOf("1302") >= 0 || String(data).indexOf("\"500\"") >= 0)) || error) && aiAttempt < 2) { aiAttempt++; setTimeout(aiPost, 1000 * aiAttempt); return; }
       aiDone = true;
       try {
         if (error || !data) { setStatus("AI精修失败: " + error + " status=" + (response && response.status)); maybeDeliver(false); return; }
