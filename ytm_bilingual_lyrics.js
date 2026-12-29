@@ -196,7 +196,7 @@
   }
 
   // 插件参数：argument=[{aiKey},{aiModel},{aiBase}]，key 只存手机插件设置，不进仓库
-  var aiKey = "", aiModel = "tencent/Hunyuan-MT-7B", aiBase = "https://api.siliconflow.cn/v1";
+  var aiKey = "", aiModel = "glm-4.7-flash", aiBase = "https://open.bigmodel.cn/api/paas/v4";
   try {
     var arg = typeof $argument !== "undefined" ? $argument : null;
     var argDebug = typeof arg + ":keys=" + (arg && typeof arg === "object" ? Object.keys(arg).join("/") : "") + " aiKeyLen=" + (arg && arg.aiKey ? String(arg.aiKey).length : 0) + " aiKeyHead=" + (arg && arg.aiKey ? String(arg.aiKey).slice(0,3) : "");
