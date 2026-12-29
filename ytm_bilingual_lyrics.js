@@ -281,7 +281,7 @@
     if (delivered) return;
     if (aiResult) { delivered = true; cachePut(aiResult); deliver(aiResult, "AI精修"); return; }
     if ((aiDone || force) && googleResult) { delivered = true; deliver(googleResult, "Google机翻"); return; }
-    if (force && aiDone && !googleResult) { delivered = true; $done({}); }
+    if (force && !googleResult) { delivered = true; setStatus("超时交回原文 aiDone=" + aiDone); $done({}); }
   }
   setTimeout(function () { maybeDeliver(true); }, 5000);
 
@@ -323,6 +323,7 @@
       maybeDeliver(false);
     });
     }
+    setStatus("AI请求已发 " + new Date().toISOString() + " 行数=" + texts.length);
     aiPost();
   } else setStatus("未填AI Key，只用机翻");
 
