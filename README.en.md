@@ -61,6 +61,12 @@ https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/Yo
 
 The QX build is not yet verified on a real device. Its lyrics script `ytm_bilingual_lyrics_qx.js` is adapted from the Loon version (`$task.fetch` / `$prefs` / `bodyBytes`) with identical logic.
 
+## Known Issue: Translation Comes and Goes
+
+The translation occasionally disappears for a whole song and later comes back on its own. This is not the plugin breaking: Google Translate rate-limits the node's egress IP (HTTP 429). The same endpoint (`client=it`) can be throttled on one IP and fine on another, with no predictable pattern for when throttling starts or lifts, and Google publishes no explanation. Observed on 2026-12-30: Japan and Hong Kong egress IPs were both throttled, and switching to a Taiwan node restored translation immediately; earlier the reverse also happened (`client=it` throttled while `client=gtx` worked, then flipped back).
+
+If the translation disappears, switch the YouTube policy group to a node in another region (a different egress IP) and retry; reinstalling the plugin is not needed. The current build uses the simplest script: if translation fails it returns the original lyrics immediately, so the lyrics page never loads slowly because of it.
+
 ## Credits
 
 Merged and fixed by Versahein-Nora. Ad-blocking and bilingual subtitle parts come from upstream authors Maasea, VirgilClyne, Choler, DivineEngine and app2smile; the get_panel bilingual lyrics script is original to this repo. Client icons from the Sub-Store front-end repository.
