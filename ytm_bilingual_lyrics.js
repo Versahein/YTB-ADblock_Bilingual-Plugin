@@ -299,7 +299,6 @@
     function aiPost() {
     $httpClient.post({
       url: aiBase + "/chat/completions",
-      timeout: 10,
       policy: "DIRECT",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
       body: JSON.stringify(payload)
