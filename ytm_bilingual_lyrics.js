@@ -199,7 +199,7 @@
   var aiKey = "", aiModel = "tencent/Hunyuan-MT-7B", aiBase = "https://api.siliconflow.cn/v1";
   try {
     var arg = typeof $argument !== "undefined" ? $argument : null;
-    var argDebug = typeof arg + ":" + String(arg).slice(0, 40).replace(/[A-Za-z0-9_-]{16,}/g, "***");
+    var argDebug = typeof arg + ":keys=" + (arg && typeof arg === "object" ? Object.keys(arg).join("/") : "") + " aiKeyLen=" + (arg && arg.aiKey ? String(arg.aiKey).length : 0) + " aiKeyHead=" + (arg && arg.aiKey ? String(arg.aiKey).slice(0,3) : "");
     try { if (typeof $persistentStore !== "undefined") $persistentStore.write(argDebug, "ytm-lyrics-arg"); } catch (e) {}
     if (typeof arg === "string" && arg) {
       var trimmed = arg.trim();
@@ -216,11 +216,11 @@
       }
     }
     if (arg && !Array.isArray(arg) && typeof arg === "object") {
-      if (arg.aiKey) aiKey = String(arg.aiKey).trim();
+      if (arg.aiKey) aiKey = String(arg.aiKey).trim().replace(/^["']|["']$/g, "");
       if (arg.aiModel) aiModel = String(arg.aiModel).trim();
       if (arg.aiBase) aiBase = String(arg.aiBase).trim().replace(/\/$/, "");
     } else if (arg && arg.length >= 1) {
-      if (arg[0]) aiKey = String(arg[0]).trim();
+      if (arg[0]) aiKey = String(arg[0]).trim().replace(/^["']|["']$/g, "");
       if (arg[1]) aiModel = String(arg[1]).trim();
       if (arg[2]) aiBase = String(arg[2]).trim().replace(/\/$/, "");
     }
