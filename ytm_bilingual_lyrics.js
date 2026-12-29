@@ -196,7 +196,7 @@
   }
 
   // 插件参数：argument=[{aiKey},{aiModel},{aiBase}]，key 只存手机插件设置，不进仓库
-  var aiKey = "", aiModel = "glm-4-flash-250414", aiBase = "https://open.bigmodel.cn/api/paas/v4";
+  var aiKey = "", aiModel = "MiniMax-M3.1-Flash", aiBase = "https://api.minimaxi.com/v1";
   try {
     var arg = typeof $argument !== "undefined" ? $argument : null;
     var argDebug = typeof arg + ":keys=" + (arg && typeof arg === "object" ? Object.keys(arg).join("/") : "") + " aiKeyLen=" + (arg && arg.aiKey ? String(arg.aiKey).length : 0) + " aiKeyHead=" + (arg && arg.aiKey ? String(arg.aiKey).slice(0,3) : "");
@@ -225,7 +225,7 @@
       if (arg[2]) aiBase = String(arg[2]).trim().replace(/\/$/, "");
     }
   } catch (e) {}
-  if (aiKey === "none") aiKey = "";
+  aiKey = ""; // AI精修已放弃（App歌词请求8秒超时），只用Google机翻
 
   // 缓存：译文按歌词哈希存 $persistentStore，上限 500 首，超了挤掉最久没听的
   function hashText(str) {
@@ -296,19 +296,27 @@
       ]
     };
     var aiAttempt = 0;
+    var isAnthropic = aiKey.indexOf("sk-cp-") === 0 || aiBase.indexOf("anthropic") >= 0;
     function aiPost() {
-    $httpClient.post({
+    var req = isAnthropic ? {
+      url: "https://api.minimaxi.com/anthropic/v1/messages",
+      policy: "DIRECT",
+      headers: { "Content-Type": "application/json", "x-api-key": aiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: aiModel, max_tokens: 4096, temperature: 0.3, thinking: { type: "adaptive" }, output_config: { effort: "low" }, system: payload.messages[0].content, messages: [{ role: "user", content: numbered }] })
+    } : {
       url: aiBase + "/chat/completions",
       policy: "DIRECT",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiKey },
       body: JSON.stringify(payload)
-    }, function (error, response, data) {
-      if (((data && (String(data).indexOf("1302") >= 0 || String(data).indexOf("\"500\"") >= 0)) || error) && aiAttempt < 2) { aiAttempt++; setTimeout(aiPost, 1000 * aiAttempt); return; }
+    };
+    $httpClient.post(req, function (error, response, data) {
+      if (((data && (String(data).indexOf("1302") >= 0 || String(data).indexOf("\"500\"") >= 0)) || error) && aiAttempt < 1) { aiAttempt++; setTimeout(aiPost, 1000 * aiAttempt); return; }
       aiDone = true;
       try {
         if (error || !data) { setStatus("AI精修失败: " + error + " status=" + (response && response.status)); maybeDeliver(false); return; }
         var json = JSON.parse(data);
         var content = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+        if (!content && json.content) { content = ""; json.content.forEach(function (b) { if (b && b.type === "text") content += b.text; }); }
         if (!content) { setStatus("AI精修无内容: " + String(data).slice(0, 120)); maybeDeliver(false); return; }
         var out = new Array(texts.length);
         content.split("\n").forEach(function (line) {
@@ -329,7 +337,7 @@
 
   var query = texts.join("\n");
   // client=gtx 在代理节点 IP 上被 Google 限流(429)，client=it 可用（2026-12-30 真机实测）
-  var url = "https://translate.googleapis.com/translate_a/single?client=it&dt=t&dj=1&hl=en&ie=UTF-8&oe=UTF-8&sl=auto&tl=zh-CN&q=" + encodeURIComponent(query);
+  var url = "https://translate.googleapis.com/translate_a/single?client=it&dt=t&dj=1&hl=zh-CN&ie=UTF-8&oe=UTF-8&sl=auto&tl=zh-CN&q=" + encodeURIComponent(query);
   $httpClient.get({ url: url, headers: { "User-Agent": "Mozilla/5.0" } }, function (error, response, data) {
     if (!error && data) {
       try {
@@ -341,6 +349,6 @@
     } else console.log("[双语歌词] 机翻请求失败: " + error);
     maybeDeliver(false);
     // 机翻已回来就最多再等 AI 2 秒，保证译文先显示出来
-    setTimeout(function () { maybeDeliver(true); }, 1500);
+    setTimeout(function () { maybeDeliver(true); }, 4000);
   });
 })();
