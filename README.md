@@ -61,6 +61,12 @@ https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/Yo
 
 QX 版未经真机验证；歌词脚本 `ytm_bilingual_lyrics_qx.js` 由 Loon 版适配（`$task.fetch` / `$prefs` / `bodyBytes`），逻辑一致。
 
+## 已知问题：译文时有时无
+
+译文偶尔会整首消失、过一阵又自己回来，这不是插件坏了，而是 Google 机翻接口对节点出口 IP 的限流（返回 429）：同一个入口（`client=it`）在某些节点 IP 上被限、换个 IP 就正常，限流何时开始、何时解除没有规律，Google 那边也没有公开说明。实测记录：2026-12-30 日本、香港节点出口均被限流，切到台湾节点后译文立即恢复；更早也出现过 `client=it` 被限而 `client=gtx` 可用、之后又反过来的情况。
+
+遇到译文消失时，先把 YouTube 策略组切到另一个地区的节点再试（换出口 IP），一般就能恢复；插件本身无需重装。当前版本用的是最简脚本：机翻失败立即交回原文，不会拖慢歌词页加载。
+
 ## 作者与上游
 
 合并修复：Versahein-Nora。去广告与双语字幕部分来自 Maasea、VirgilClyne、Choler、DivineEngine、app2smile 等上游作者，get_panel 双语歌词脚本为本仓库自写。客户端图标来自 Sub-Store 前端仓库。
