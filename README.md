@@ -61,7 +61,7 @@ https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/Yo
 
 QX 版未经真机验证；歌词脚本 `ytm_bilingual_lyrics_qx.js` 由 Loon 版适配（`$task.fetch` / `$prefs` / `bodyBytes`），逻辑一致。
 
-## 已知问题：译文时有时无
+## 翻译功能失效的可能原因
 
 译文偶尔会整首消失、过一阵又自己回来，这不一定是插件坏了，可能是 Google 机翻接口对节点出口 IP 的限流（返回 429）：同一个入口（`client=it`）在某些出口 IP 上被限、换个出口就正常，限流何时开始、何时解除没有规律，Google 那边也没有公开说明；也可能与各地区节点本身的质量有关。
 

@@ -61,7 +61,7 @@ https://raw.githubusercontent.com/Versahein/YTB-ADblock_Bilingual-Plugin/main/Yo
 
 The QX build is not yet verified on a real device. Its lyrics script `ytm_bilingual_lyrics_qx.js` is adapted from the Loon version (`$task.fetch` / `$prefs` / `bodyBytes`) with identical logic.
 
-## Known Issue: Translation Comes and Goes
+## Possible Reasons Translation Stops Working
 
 The translation occasionally disappears for a whole song and later comes back on its own. This is not necessarily the plugin breaking: Google Translate may be rate-limiting the node's egress IP (HTTP 429). The same endpoint (`client=it`) can be throttled on one egress IP and fine on another, with no predictable pattern for when throttling starts or lifts, and Google publishes no explanation; node quality in each region may also play a part.
 
